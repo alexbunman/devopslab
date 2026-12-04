@@ -2,6 +2,7 @@
 
 | Date | Décision |
 |---|---|
+| 2026-12-04 | **Matériel acheté** : Dell OptiPlex 3080 Micro i5-10500T en barebone (249 € + port) et une barrette Dell DDR4 SO-DIMM de 32 Go neuve (180 €), soit environ 440 €. Le fanless sur rail DIN est abandonné (32 Go maximum sur un seul emplacement, environ 560 €). Pour tenir dans 32 Go : dépôts et CI sur GitLab.com avec un runner au labo, et k3s. Remplace la décision matériel du 24/11. |
 | 2026-11-24 | Raspberry Pi 3B : garde n8n jusqu'à la migration vers Oracle, puis devient bastion d'administration hors bande (Tailscale), relais Wake-on-LAN du mini PC et cible de test Ansible en ARM. Abandon du rôle de nœud de sauvegarde. Hors périmètre du projet RNCP. |
 | 2026-11-24 | Le labo devient le **projet du jury RNCP36061** (mars 2027). Ajout d'une application à déployer (movie-service et cast-service du projet Jenkins) pour couvrir les compétences 5 et 8. Cluster API et autoscaling des VM classés en bonus. Voir `docs/rncp/`. |
 | 2026-11-24 | Scénario de bascule vers AWS (pipeline DR, k3s sur EC2, Velero, ArgoCD, DNS) testé une fois par trimestre. Prérequis : miroir Git hors maison, 7 jours de sauvegardes en S3 Standard. |

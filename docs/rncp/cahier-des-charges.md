@@ -52,7 +52,7 @@ Version de travail du 24/11/2026, à compléter et valider. Le contexte d'entrep
 
 ## 6. Contraintes
 
-- Une seule machine physique sur site : mini PC fanless sur rail DIN, 64 Go de RAM.
+- Une seule machine physique sur site : mini PC Dell OptiPlex 3080 Micro, 32 Go de RAM (extensible à 64 Go).
 - Budget matériel limité ; services cloud en offre gratuite ou au plus bas coût.
 - Lien Internet grand public (débit montant limité) entre les sites.
 - Site cloud en architecture ARM : images de containers multi-architecture.

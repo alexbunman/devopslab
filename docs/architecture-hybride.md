@@ -12,11 +12,11 @@ Principe : **tout est décrit dans Git, tout se reconstruit seul.** Chaque site 
 flowchart TB
     GIT["Dépôt GitLab + CI<br/>source de vérité : Terraform, Ansible, manifests K8s<br/>(miroir hors maison obligatoire)"]
 
-    subgraph MAISON["Maison : mini PC fanless i5-1235U, 64 Go, Proxmox VE"]
+    subgraph MAISON["Maison : Dell OptiPlex 3080 Micro i5-10500T, 32 Go, Proxmox VE"]
         TF["Terraform + Ansible<br/>recréent les VM supprimées"]
         CAPI["Cluster API + Autoscaler<br/>(bonus)"]
         PVE["Proxmox VE<br/>API + modèles Ubuntu cloud-init"]
-        K8SM["Cluster Kubernetes maison<br/>GitLab, Jenkins, application, labos"]
+        K8SM["Cluster Kubernetes maison<br/>runner GitLab, Jenkins, application, labos"]
         TF --> PVE
         CAPI --> PVE
         PVE --> K8SM
@@ -43,7 +43,7 @@ flowchart TB
 
 | Bloc | Contenu |
 |---|---|
-| VM services CI/CD | GitLab CE (dépôts, CI, registre d'images), Jenkins, runner IaC (Terraform + Ansible) |
+| VM services CI/CD | Runner GitLab (dépôts, CI et registre sur GitLab.com), Jenkins, runner IaC (Terraform + Ansible) |
 | VM supervision | Prometheus, Grafana |
 | VM load balancer | HAProxy + keepalived, adresse virtuelle des masters |
 | Cluster Kubernetes | 3 masters (etcd réparti), workers, worker-n ajouté par l'autoscaler, Ingress NGINX, stockage persistant (Longhorn ou NFS), sauvegardes (snapshots etcd + Velero) |
@@ -53,7 +53,7 @@ flowchart TB
 | Service | Où il tourne | Sa base | Copie de secours |
 |---|---|---|---|
 | n8n (toujours allumé) | Oracle | PostgreSQL sur Oracle | Réplique maison + AWS Glacier |
-| GitLab, Jenkins | Maison | Locale | Sauvegardes vers Oracle + AWS Glacier |
+| Jenkins, runner GitLab (dépôts sur GitLab.com) | Maison | Locale | Sauvegardes vers Oracle + AWS Glacier |
 | Application du projet | Maison (dev, qa, staging, prod) | PostgreSQL (CloudNativePG) | Réplique Oracle + AWS |
 | Labos, tests destructifs | Maison | Locale | Aucune : tout se reconstruit depuis Git |
 
@@ -79,10 +79,24 @@ Prérequis : miroir Git hors maison, 7 derniers jours de sauvegardes en S3 Stand
 
 ## Matériel retenu
 
-| Élément | Choix | Prix indicatif |
-|---|---|---|
-| Machine | Mini PC fanless i5-1235U en DDR4, fixation rail DIN : MNBOXCONET (sous réserve de confirmation du vendeur), sinon CWWK 6 ports i226-V | 420 à 470 € |
-| RAM | 2 × 32 Go SO-DIMM DDR4-3200 | environ 310 € |
-| Stockage | NVMe et SSD 2,5" déjà disponibles | 0 € |
+Acheté le 4 décembre 2026.
 
-Le processeur est soudé : on le choisit bien dès le départ. Prix relevés le 24/11/2026, à revérifier à l'achat. Écartés : DDR5 (prix de la RAM trop élevés), modèles SFP+ (la Freebox n'a pas de port SFP+ côté réseau local), PC industriels Siemens ou OnLogic (prix et mémoire limitée).
+| Élément | Choix | Prix |
+|---|---|---|
+| Machine | Dell OptiPlex 3080 Micro, Intel Core i5-10500T (6 cœurs / 12 threads, 35 W), barebone d'occasion, garantie 12 mois | 249 € + port |
+| RAM | 1 × 32 Go SO-DIMM DDR4 (barrette Dell neuve), 2e emplacement libre pour passer à 64 Go | 180 € |
+| Stockage | NVMe et SSD 2,5" déjà disponibles | 0 € |
+| **Total** | | **environ 440 €** |
+
+Dimensionnement : 32 Go suffisent pour le projet en déplaçant les dépôts et la CI sur GitLab.com (un runner tourne au labo) et en utilisant k3s : environ 22 à 23 Go pour Proxmox, 3 masters, 2 workers, Jenkins, la supervision et le load balancer.
+
+Compromis acceptés : un ventilateur (machine non fanless), un seul port réseau 1 GbE (réseaux séparés par bridges internes et VLAN Proxmox), pas de Wi-Fi (inutile pour un serveur).
+
+Pistes écartées pendant le choix (prix relevés fin novembre 2026) :
+- mini PC fanless i5-1235U sur rail DIN : un seul emplacement RAM limité à 32 Go sur le modèle envisagé, environ 560 € ;
+- DDR5 : prix de la RAM trop élevés ;
+- modèles SFP+ : inutiles avec la Freebox, qui n'a pas de port SFP+ côté réseau local ;
+- PC industriels Siemens ou OnLogic : prix et mémoire limitée ;
+- mini PC grand public récents : RAM soudée ou en DDR5.
+
+Leçon retenue : la RAM DDR4 a plus que doublé de prix en un an ; c'est elle, et non la machine, qui fixe le budget.
