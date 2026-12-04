@@ -30,6 +30,7 @@ Version finale de [cahier-des-charges.md](cahier-des-charges.md), avec les cible
 
 Les scripts et configurations les plus significatifs, chacun argumenté (pourquoi ce choix, ce que ça garantit) :
 
+- ◐ Runbook d'installation et de sécurisation du serveur Proxmox ([runbook 01](../runbooks/01-installation-proxmox.md))
 - ☐ Module Terraform de création des VM Proxmox à partir du modèle cloud-init
 - ☐ Rôle Ansible de durcissement (recommandations ANSSI)
 - ☐ Script Python sur l'API Proxmox, script PowerShell de création d'une VM Windows
